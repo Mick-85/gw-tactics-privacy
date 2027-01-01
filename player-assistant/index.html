@@ -142,8 +142,10 @@ function csvRow(values){return values.map(value=>'"'+String(value??'').replace(/
 function buildPlayerCSV(){const content=[csvRow(['GWTACTICS_PLAYER_CSV_V1']),csvRow(D.headers),csvRow(playerValues().map(value=>'v:'+String(value??'')))].join('\r\n')+'\r\n';return new File([content],playerFileName('csv'),{type:'text/csv'});}
 function shareablePlayerFile(){
  if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return null;
- try{const xlsx=new File([buildXlsx()],playerFileName('xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(navigator.canShare({files:[xlsx]}))return xlsx;}catch{}
+ // Chromium can report canShare(XLSX) true although its actual native
+ // file allow-list rejects XLSX. Prefer the standard shareable CSV.
  try{const csv=buildPlayerCSV();if(navigator.canShare({files:[csv]}))return csv;}catch{}
+ try{const xlsx=new File([buildXlsx()],playerFileName('xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(navigator.canShare({files:[xlsx]}))return xlsx;}catch{}
  return null;
 }
 $('sharePlayerFile').addEventListener('click',async()=>{
